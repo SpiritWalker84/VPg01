@@ -1,0 +1,31 @@
+# Запуск: docker compose up -d
+# Сравнение режимов: два сервиса с разными TELEGRAM_BOT_TOKEN (два бота в BotFather).
+# Перед первым запуском: cp .env.example .env и задайте ключи.
+
+services:
+  bot-stateless:
+    build: .
+    image: vpg01-bot:local
+    container_name: vpg01-bot-stateless
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      BOT_MODE: stateless
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN_STATELESS}
+      DATABASE_PATH: /app/data/unused.db
+    # Режим без памяти: том для БД не обязателен
+
+  bot-memory:
+    build: .
+    image: vpg01-bot:local
+    container_name: vpg01-bot-memory
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      BOT_MODE: memory
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN_MEMORY}
+      DATABASE_PATH: /app/data/bot.db
+    volumes:
+      - ./data:/app/data
